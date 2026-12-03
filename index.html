@@ -4,37 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta name="description" content="Grupo Universion organiza bebidas y catering para festivales, conciertos, ferias y fiestas. Planificamos contigo qué ofrecer y cómo atender al público.">
-  <title>Grupo Universion · Bebidas y catering para eventos</title>
+  <meta name="description" content="Grupo Universion se encarga de la explotación de barras en festivales, conciertos, ferias y fiestas. Cuéntanos qué evento estás organizando.">
+  <title>Grupo Universion · Gestión de barras para eventos</title>
   <link rel="stylesheet" href="recursos/lenis-1.3.30/lenis.css">
-  <link rel="stylesheet" href="recursos/diseno.css">
+  <link rel="stylesheet" href="recursos/diseno.css?v=1d50aad4db">
   <script defer src="recursos/contacto.js"></script>
-  <link rel="stylesheet" href="recursos/cartel.css?v=1120923df8">
+  <link rel="stylesheet" href="recursos/cartel.css?v=a19347d844">
   <script defer src="recursos/lenis-1.3.30/lenis.min.js"></script>
-  <script defer src="recursos/cartel.js?v=8c188b2679"></script>
+  <script defer src="recursos/cartel.js?v=e4f6d726d3"></script>
   <script defer src="recursos/simplex-noise.min.js"></script>
   <script defer src="recursos/shift.js"></script>
 </head>
 <body>
   <canvas class="shift-background" aria-hidden="true"></canvas>
   <a class="skip" href="#contenido">Saltar al contenido</a>
-  <header id="inicio" class="masthead">
+  <div id="inicio" aria-hidden="true"></div>
+  <header class="masthead">
     <a class="brand" href="#inicio" aria-label="Grupo Universion, inicio">
       <img src="recursos/logo.png" width="948" height="187" alt="Grupo Universion">
     </a>
-    <nav aria-label="Navegación principal">
-      <a href="#servicio">El servicio</a>
-      <a href="#proyectos">Tipos de evento</a>
-      <a href="#proceso">Cómo trabajamos</a>
-    </nav>
-    <a class="contact-link button" href="#contacto">Hablemos <span aria-hidden="true">↓</span></a>
+    <div class="nav-tools">
+      <nav aria-label="Navegación principal">
+        <a href="#servicio">El servicio</a>
+        <a href="#proyectos">Tipos de evento</a>
+        <a href="#proceso">Cómo trabajamos</a>
+      </nav>
+      <a class="contact-link button" href="#contacto">Hablemos <span aria-hidden="true">↓</span></a>
+    </div>
   </header>
   <main id="contenido">
     <section class="cover" aria-labelledby="titular">
       <div class="poster">
         <div class="poster-intro">
           <h1 id="titular">Abrimos<br>barra.</h1>
-          <p class="lead">Bebidas y catering para tu evento.</p>
+          <p class="lead">Cuéntanos qué organizas y cuánta gente esperas. Planificamos contigo los puntos de venta, los horarios y el equipo.</p>
         </div>
         <a class="button" href="#contacto">Hablemos de tu evento <span aria-hidden="true">↗</span></a>
       </div>
@@ -51,33 +54,22 @@
     <section class="story" id="servicio" aria-labelledby="titulo-servicio">
       <div>
         <h2 id="titulo-servicio">Qué servir, dónde y cuándo.</h2>
-        <p class="body-copy">Partimos de tu programa y de cuánta gente esperas. Contigo decidimos qué bebidas ofrecer y en qué momentos encaja el catering. Después repasamos el plano para situar los puntos de servicio y organizar al equipo en las horas de más afluencia.</p>
+        <p class="body-copy">El día del evento, nuestro equipo atiende al público en la barra. Antes de abrir, repasamos contigo el programa y el plano del recinto. Así decidimos qué bebidas servir, dónde colocar las barras y cuándo harán falta más manos.</p>
       </div>
       <figure>
-        <div class="photo-stack" role="img" aria-label="Barras, bebidas y catering en distintos eventos">
+        <div class="photo-stack" role="img" aria-label="Escenas de distintos eventos y del trabajo en barra">
           <img src="recursos/galeria/barra-al-aire-libre.webp" width="1050" height="700" loading="lazy" alt="">
         </div>
         <template id="service-photos">
           <img src="recursos/galeria/copa-con-hielo.webp" alt="">
-          <img src="recursos/galeria/cocina-en-el-puesto.webp" alt="">
           <img src="recursos/galeria/barra-en-la-plaza.webp" alt="">
-          <img src="recursos/galeria/bocados-en-bandeja.webp" alt="">
           <img src="recursos/galeria/cerveza-en-el-festival.webp" alt="">
           <img src="recursos/galeria/botellas-en-cubiteras.webp" alt="">
           <img src="recursos/galeria/cocteleria-al-aire-libre.webp" alt="">
-          <img src="recursos/galeria/minihamburguesas.webp" alt="">
-          <img src="recursos/galeria/feria-en-el-parque.webp" alt="">
           <img src="recursos/galeria/refrescos.webp" alt="">
           <img src="recursos/galeria/equipo-bajo-la-carpa.webp" alt="">
-          <img src="recursos/galeria/preparacion-de-aperitivos.webp" alt="">
           <img src="recursos/galeria/barra-movil.webp" alt="">
-          <img src="recursos/galeria/bandejas-de-bocadillos.webp" alt="">
           <img src="recursos/galeria/barra-de-noche.webp" alt="">
-          <img src="recursos/galeria/copas-con-fruta.webp" alt="">
-          <img src="recursos/galeria/parrilla.webp" alt="">
-          <img src="recursos/galeria/recepcion.webp" alt="">
-          <img src="recursos/galeria/servicio-de-cafe.webp" alt="">
-          <img src="recursos/galeria/bufe.webp" alt="">
           <img src="recursos/galeria/quiosco.webp" alt="">
           <img src="recursos/galeria/barra-con-guirnaldas.webp" alt="">
         </template>
@@ -90,30 +82,30 @@
           <li class="project-row" tabindex="0">
             <div class="project-copy">
               <h3>Festivales y conciertos</h3>
-              <div class="project-detail"><p>Cuando acaba una actuación, muchos piden a la vez. Con el cartel de horarios y el aforo previsto, preparamos el servicio para esos descansos.</p></div>
+              <div class="project-detail"><p>Entre una actuación y la siguiente se llena la barra. Organizamos al equipo con el horario de los conciertos para atender a quienes se acercan a pedir en esos descansos.</p></div>
             </div>
             <img loading="lazy" decoding="async" width="1920" height="1280" src="recursos/eventos/festival.webp" alt="">
           </li>
           <li class="project-row" tabindex="0">
             <div class="project-copy">
               <h3>Ferias y fiestas populares</h3>
-              <div class="project-detail"><p>De los puestos a la verbena, el punto de encuentro cambia a lo largo del día. Seguimos el programa de cada jornada para decidir dónde y cuándo servir.</p></div>
+              <div class="project-detail"><p>Por la mañana, la gente se reúne junto a los puestos. Por la noche, junto a la verbena. Con el programa de la feria decidimos contigo dónde abrir las barras y a qué hora.</p></div>
             </div>
             <img loading="lazy" decoding="async" width="1920" height="1371" src="recursos/eventos/feria.webp" alt="">
           </li>
           <li class="project-row" tabindex="0">
             <div class="project-copy">
               <h3>Eventos municipales</h3>
-              <div class="project-detail"><p>Acordamos con el ayuntamiento qué zonas de la plaza se pueden ocupar y qué accesos deben quedar libres durante la celebración.</p></div>
+              <div class="project-detail"><p>Acordamos con el ayuntamiento dónde situar las barras para que el público pueda acercarse a pedir y los accesos a la plaza queden libres.</p></div>
             </div>
             <img loading="lazy" decoding="async" width="1247" height="805" src="recursos/eventos/municipal.webp" alt="">
           </li>
           <li class="project-row" tabindex="0">
             <div class="project-copy">
               <h3>Eventos de promotores privados</h3>
-              <div class="project-detail"><p>Cuéntanos qué tienes previsto para la apertura, los descansos y el cierre. Acordamos qué parte del servicio llevamos nosotros y cómo encaja con tu producción.</p></div>
+              <div class="project-detail"><p>Coordinamos los horarios de barra con tu equipo de producción, desde la apertura de puertas hasta el cierre. Acordamos contigo qué tareas asume cada equipo.</p></div>
             </div>
-            <img loading="lazy" decoding="async" width="1920" height="1280" src="recursos/eventos/evento-privado.webp" alt="">
+            <img loading="lazy" decoding="async" width="1600" height="900" src="recursos/eventos/evento-privado.webp?v=ac6f35205e" alt="">
           </li>
         </ul>
       </div>
@@ -130,7 +122,7 @@
           </li>
           <li class="step-card">
             <span class="step-number" aria-hidden="true">02</span>
-            <div><h3>Miramos el plano</h3><p>Repasamos las entradas, las salidas y las zonas de paso para ubicar los puntos de servicio.</p></div>
+            <div><h3>Miramos el plano</h3><p>Repasamos las entradas, las salidas y las zonas de paso para elegir dónde colocar cada barra.</p></div>
           </li>
           <li class="step-card">
             <span class="step-number" aria-hidden="true">03</span>
@@ -141,9 +133,8 @@
     </section>
     <section class="contact with-form" id="contacto" aria-labelledby="titulo-contacto">
       <div class="contact-intro">
-        <p class="label">Contacto</p>
         <h2 id="titulo-contacto">¿Qué tienes en marcha?</h2>
-        <p class="lead">Dinos dónde será y qué te gustaría resolver. Si aún estás cerrando la fecha o el aforo, puedes consultarnos igualmente.</p>
+        <p class="lead">Cuéntanos dónde será el evento y qué necesitas para las barras. Si aún estás cerrando la fecha o el aforo, podemos hablar igualmente.</p>
       </div>
       <form class="event-form" id="consulta" name="consulta-evento" method="post" action="/gracias.html"
             data-netlify="true" netlify-honeypot="filtro" aria-labelledby="titulo-contacto">

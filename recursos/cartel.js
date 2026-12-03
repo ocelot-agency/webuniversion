@@ -1,3 +1,44 @@
+const masthead = document.querySelector('.masthead');
+const navTools = masthead.querySelector('.nav-tools');
+const sectionNav = navTools.querySelector('nav');
+
+const sectionLinks = [...masthead.querySelectorAll('nav a, .contact-link')].map(link => ({
+  link,
+  section: document.getElementById(link.hash.slice(1))
+}));
+let navigationObserver;
+
+function observeNavigation() {
+  const headerHeight = navTools.offsetHeight;
+  document.documentElement.style.setProperty('--masthead-height', headerHeight + 'px');
+  navigationObserver?.disconnect();
+
+  // La siguiente sección pasa a ser la actual al entrar en el tercio superior visible.
+  const visibleSections = new Set();
+  const bottomInset = Math.max(0, Math.round((window.innerHeight - headerHeight) * 2 / 3));
+  navigationObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visibleSections.add(entry.target);
+      else visibleSections.delete(entry.target);
+    }
+    const current = sectionLinks.findLast(({ section }) => visibleSections.has(section));
+    const activeTab = current?.link;
+    const inNav = sectionNav.contains(activeTab ?? null);
+    if (inNav) {
+      sectionNav.style.setProperty('--indicator-x', activeTab.offsetLeft + 'px');
+      sectionNav.style.setProperty('--indicator-width', activeTab.offsetWidth + 'px');
+    }
+    sectionNav.classList.toggle('has-current', inNav);
+    for (const item of sectionLinks) {
+      if (item === current) item.link.setAttribute('aria-current', 'location');
+      else item.link.removeAttribute('aria-current');
+    }
+  }, { rootMargin: `-${headerHeight}px 0px -${bottomInset}px 0px` });
+  for (const { section } of sectionLinks) navigationObserver.observe(section);
+}
+new ResizeObserver(observeNavigation).observe(navTools);
+window.addEventListener('resize', observeNavigation);
+
 const ticker = document.querySelector('.ticker');
 const track = ticker.querySelector('.ticker-track');
 const repeat = track.firstElementChild.cloneNode(true);
@@ -12,71 +53,112 @@ poster.addEventListener('focusin', () => {
   for (const animation of cover.getAnimations({ subtree: true })) animation.finish();
 });
 
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+if (motionPreference.matches) {
   coverVideo.autoplay = false;
   coverVideo.pause();
 }
 
+let smoothScroll;
+function configureSmoothScroll() {
+  smoothScroll?.destroy();
+  smoothScroll = undefined;
+  if (motionPreference.matches || !window.Lenis) return;
+  smoothScroll = new Lenis({
+    autoRaf: true,
+    lerp: 0.075,
+    prevent: element => element.matches('dialog, textarea, select, input, [contenteditable="true"]')
+  });
+}
+configureSmoothScroll();
+motionPreference.addEventListener('change', configureSmoothScroll);
+
+// Deja que el enlace lleve a su destino aunque la rueda siga en movimiento.
+document.addEventListener('click', event => {
+  if (event.target.closest('a[href^="#"]')) smoothScroll?.reset();
+});
+window.addEventListener('popstate', () => smoothScroll?.reset());
+
 const projects = document.querySelector('#proyectos');
-const stage = projects.querySelector('.project-stage');
 const rows = Array.from(projects.querySelectorAll('.project-row'));
-const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-let scrollCard = 0;
 let activeCard = -1;
-let scrollFrame = 0;
+let hoverTimer = 0;
+let lastPointerX;
+let lastPointerY;
+
+function cancelCardHover() {
+  clearTimeout(hoverTimer);
+  hoverTimer = 0;
+}
 
 function showCard(index) {
   if (index === activeCard) return;
-  rows[activeCard]?.classList.remove('is-active');
-  rows[index].classList.add('is-active');
+  rows.forEach((row, i) => {
+    const expanded = i === index;
+    row.classList.toggle('is-active', expanded);
+    const button = row.querySelector('.project-toggle');
+    if (button) {
+      button.setAttribute('aria-expanded', String(expanded));
+      button.setAttribute('aria-disabled', String(expanded));
+      row.querySelector('.project-detail').inert = !expanded;
+    }
+  });
   activeCard = index;
-}
-
-function updateProjects() {
-  scrollFrame = 0;
-  if (!projects.classList.contains('project-sequence')) return;
-  const bounds = projects.getBoundingClientRect();
-  const travel = bounds.height - stage.offsetHeight;
-  const progress = Math.max(0, Math.min(1, -bounds.top / travel));
-  scrollCard = Math.min(rows.length - 1, Math.floor(progress * rows.length));
-  projects.classList.toggle('has-started', bounds.top <= 0.5);
-  showCard(scrollCard);
 }
 
 function configureProjects() {
   const enable = !motionPreference.matches && window.innerHeight >= 550;
-  projects.classList.toggle('project-sequence', enable);
-  if (enable) {
-    showCard(scrollCard);
-    // Con texto ampliado, usa la lista continua si las tarjetas no caben.
-    if (stage.offsetHeight > window.innerHeight + 1) {
-      projects.classList.remove('project-sequence');
-    }
+  if (projects.classList.contains('project-sequence') !== enable) {
+    cancelCardHover();
+    projects.classList.toggle('project-sequence', enable);
+    rows.forEach((row, index) => {
+      const heading = row.querySelector('h3');
+      const detail = row.querySelector('.project-detail');
+      if (enable) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'project-toggle';
+        button.textContent = heading.textContent;
+        detail.id = 'detalle-evento-' + (index + 1);
+        button.setAttribute('aria-controls', detail.id);
+        heading.replaceChildren(button);
+        row.removeAttribute('tabindex');
+      } else {
+        heading.replaceChildren(heading.textContent);
+        detail.inert = false;
+        row.tabIndex = 0;
+      }
+    });
+    activeCard = -1;
+    if (enable) showCard(0);
   }
-  updateProjects();
 }
 
-window.addEventListener('scroll', () => {
-  if (!scrollFrame) scrollFrame = requestAnimationFrame(updateProjects);
-}, { passive: true });
-
 rows.forEach((row, index) => {
-  row.addEventListener('pointermove', (event) => {
-    if (event.pointerType === 'mouse' && projects.matches('.project-sequence.has-started')) {
-      showCard(index);
+  const card = row.querySelector('.project-copy');
+  card.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || !projects.classList.contains('project-sequence')) return;
+    // Una tarjeta puede moverse bajo un puntero quieto al desplegarse su vecina.
+    if (event.clientX === lastPointerX && event.clientY === lastPointerY) return;
+    lastPointerX = event.clientX;
+    lastPointerY = event.clientY;
+    if (index === activeCard || hoverTimer) return;
+    hoverTimer = window.setTimeout(() => {
+      hoverTimer = 0;
+      if (card.matches(':hover')) showCard(index);
+    }, 140);
+  });
+  card.addEventListener('pointerleave', () => {
+    if (hoverTimer) {
+      cancelCardHover();
+      lastPointerX = lastPointerY = undefined;
     }
   });
-  row.addEventListener('focus', () => {
-    if (!projects.classList.contains('project-sequence')) return;
-    const bounds = projects.getBoundingClientRect();
-    const travel = bounds.height - stage.offsetHeight;
-    const top = window.scrollY + bounds.top + travel * (index + 0.5) / rows.length;
-    if (lenis) lenis.scrollTo(top, { immediate: true });
-    else window.scrollTo(0, top);
-    updateProjects();
+  card.addEventListener('click', () => {
+    cancelCardHover();
+    if (projects.classList.contains('project-sequence')) showCard(index);
   });
 });
-projects.querySelector('.project-list').addEventListener('pointerleave', () => showCard(scrollCard));
 window.addEventListener('resize', configureProjects);
 motionPreference.addEventListener('change', configureProjects);
 configureProjects();
@@ -87,7 +169,6 @@ function animateServicePhotos() {
   const stack = service.querySelector('.photo-stack');
   const photos = [stack.firstElementChild, ...service.querySelector('template').content.children];
   let nextIndex = 1;
-  let inView = false;
   let timer = 0;
   let loading = false;
 
@@ -113,14 +194,11 @@ function animateServicePhotos() {
 
   function updatePlayback() {
     clearInterval(timer);
-    timer = inView && !document.hidden && !motionPreference.matches
+    timer = !document.hidden && !motionPreference.matches
       ? window.setInterval(addPhoto, 850)
       : 0;
   }
-  new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
-    updatePlayback();
-  }).observe(stack);
+  updatePlayback();
   document.addEventListener('visibilitychange', updatePlayback);
   motionPreference.addEventListener('change', updatePlayback);
 }
@@ -168,159 +246,3 @@ const sceneObserver = new IntersectionObserver(entries => {
   }
 }, { rootMargin: '0px 0px -12% 0px' });
 scenes.slice(1).forEach(section => sceneObserver.observe(section));
-
-const processSection = document.querySelector('#proceso');
-const stepStage = processSection.querySelector('.step-stage');
-const steps = [...stepStage.querySelectorAll('.step-card')];
-
-function stepStops() {
-  const bounds = processSection.getBoundingClientRect();
-  const top = window.scrollY + bounds.top;
-  const interval = (processSection.clientHeight - stepStage.offsetHeight) / (steps.length - 1);
-  return steps.map((_, index) => top + interval * index);
-}
-
-function updateStep() {
-  if (!processSection.classList.contains('is-paged')) return;
-  const stops = stepStops();
-  const current = stops.findLastIndex((stop, i) => i === 0 || window.scrollY >= (stops[i - 1] + stop) / 2);
-  steps.forEach((card, i) => {
-    card.classList.toggle('is-current', i === current);
-    card.classList.toggle('is-stacked', i < current);
-  });
-}
-
-function configureSteps() {
-  processSection.classList.toggle('is-paged', !motionPreference.matches);
-  if (stepStage.offsetHeight > document.documentElement.clientHeight + 1) {
-    processSection.classList.remove('is-paged');
-  }
-  updateStep();
-}
-window.addEventListener('scroll', updateStep, { passive: true });
-window.addEventListener('resize', configureSteps);
-motionPreference.addEventListener('change', configureSteps);
-document.fonts.ready.then(configureSteps);
-configureSteps();
-
-function sceneDestination(start, direction) {
-  const height = document.documentElement.clientHeight;
-  const stops = scenes.flatMap((section, index) => {
-    if (section === processSection && section.classList.contains('is-paged')) return stepStops();
-    return index === 0 ? 0 : window.scrollY + section.getBoundingClientRect().top;
-  });
-  const index = stops.findLastIndex(top => top <= start + 2);
-  if (direction > 0) {
-    const next = stops[index + 1];
-    if (next !== undefined && next - start <= height + 12) return next;
-  } else {
-    if (processSection.classList.contains('is-paged')) {
-      const bounds = processSection.getBoundingClientRect();
-      if (start >= window.scrollY + bounds.top && start <= window.scrollY + bounds.bottom + 2) {
-        const previous = stops.findLast(top => top < start - 2);
-        if (previous !== undefined && start - previous <= height + 12) return previous;
-      }
-    }
-    if (index > 0 && start - stops[index] <= 12) return Math.max(stops[index - 1], stops[index] - height);
-  }
-  return null;
-}
-
-function canAdvance(event) {
-  return !motionPreference.matches && !event.ctrlKey && !event.defaultPrevented &&
-    !event.target.closest?.('input, textarea, select, dialog, [contenteditable="true"]');
-}
-
-function moveToScene(top) {
-  if (lenis) lenis.scrollTo(top, { duration: 0.6 });
-  else window.scrollTo({ top, behavior: 'smooth' });
-}
-
-let wheelDistance = 0;
-let wheelDirection = 0;
-let consumedWheel = false;
-let wheelTimer;
-window.addEventListener('wheel', event => {
-  if (!canAdvance(event) || Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY) return;
-  const direction = Math.sign(event.deltaY);
-  if (direction !== wheelDirection) {
-    consumedWheel = false;
-    wheelDistance = 0;
-  }
-  wheelDirection = direction;
-  clearTimeout(wheelTimer);
-  wheelTimer = setTimeout(() => { consumedWheel = false; wheelDistance = 0; }, 180);
-  if (consumedWheel) {
-    event.preventDefault();
-    return;
-  }
-  const target = sceneDestination(window.scrollY, direction);
-  if (target === null) return;
-  wheelDistance += Math.abs(event.deltaY) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
-  event.preventDefault();
-  if (wheelDistance >= 32) {
-    consumedWheel = true;
-    moveToScene(target);
-  }
-}, { passive: false });
-
-// Un gesto asignado a una tarjeta ya tiene destino. Lenis suaviza el resto.
-const lenis = window.Lenis ? new Lenis({
-  autoRaf: true,
-  virtualScroll: ({ event }) => !event.defaultPrevented && !motionPreference.matches,
-  prevent: node => node.matches('dialog, textarea, select, input, [contenteditable="true"]')
-}) : null;
-
-document.addEventListener('click', event => {
-  const link = event.target.closest('a[href^="#"]');
-  if (!lenis || !link || !link.hash || event.defaultPrevented || event.button !== 0 ||
-      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target) return;
-  const destination = document.getElementById(link.hash.slice(1));
-  if (!destination) return;
-  event.preventDefault();
-  lenis.reset();
-  if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-  const screens = Math.abs(destination.getBoundingClientRect().top) / window.innerHeight;
-  lenis.scrollTo(destination, {
-    duration: Math.min(1.7, 0.75 + screens * 0.15),
-    easing: t => t * t * (3 - 2 * t),
-    onComplete: () => {
-      if (!destination.hasAttribute('tabindex')) destination.tabIndex = -1;
-      destination.focus({ preventScroll: true });
-    }
-  });
-});
-window.addEventListener('popstate', () => lenis?.reset());
-motionPreference.addEventListener('change', () => lenis?.reset());
-
-let swipe;
-window.addEventListener('touchstart', event => {
-  swipe = null;
-  if (canAdvance(event) && event.touches.length === 1) {
-    const touch = event.touches[0];
-    swipe = { x: touch.clientX, y: touch.clientY, scroll: window.scrollY };
-  }
-}, { passive: true });
-window.addEventListener('touchcancel', () => { swipe = null; });
-processSection.addEventListener('touchmove', event => {
-  if (!swipe || event.touches.length !== 1 || !processSection.classList.contains('is-paged')) return;
-  const touch = event.touches[0];
-  const distance = swipe.y - touch.clientY;
-  if (event.cancelable && Math.abs(distance) > Math.abs(touch.clientX - swipe.x) &&
-      sceneDestination(swipe.scroll, Math.sign(distance)) !== null) {
-    event.preventDefault();
-  }
-}, { passive: false });
-window.addEventListener('touchend', event => {
-  if (!swipe) return;
-  const start = swipe;
-  swipe = null;
-  const touch = event.changedTouches[0];
-  const distance = start.y - touch.clientY;
-  if (Math.abs(distance) < 32 || Math.abs(distance) < Math.abs(start.x - touch.clientX)) return;
-  const direction = Math.sign(distance);
-  const target = sceneDestination(start.scroll, direction);
-  if (target !== null && (target - window.scrollY) * direction > 0) {
-    moveToScene(target);
-  }
-}, { passive: true });

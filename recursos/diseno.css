@@ -11,6 +11,8 @@
   --ink: #fff;
   --line: #525252;
   --margin: clamp(20px, 4vw, 86px);
+  --content-width: 68rem;
+  --page-inset: max(var(--margin), calc((100% - var(--content-width)) / 2));
   --display: "Barlow Condensed", "Arial Narrow", sans-serif;
   background: var(--paper);
   color: var(--ink);
@@ -137,7 +139,8 @@ footer { min-height: 105px; }
 .project-types dd { margin-top: 10px; max-width: 48ch; font-size: clamp(17px, 1.3vw, 23px); }
 .legal-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; }
 .legal-links [aria-current] { text-decoration: underline; }
-.legal-page { max-width: 80ch; padding: 36px var(--margin) 72px; margin: auto; box-sizing: content-box; }
+body:has(.legal-page) > :is(.masthead, footer) { padding-inline: var(--page-inset); }
+.legal-page { max-width: 65ch; padding: 36px var(--margin) 72px; margin: auto; box-sizing: content-box; }
 .legal-page h1 { font-size: clamp(46px, 6vw, 92px); line-height: .96; }
 .legal-page h2 { font-size: clamp(26px, 3vw, 40px); line-height: 1.1; margin: 38px 0 12px; }
 .legal-page p, .legal-page dl { font-size: 17px; line-height: 1.6; margin-bottom: 16px; }
