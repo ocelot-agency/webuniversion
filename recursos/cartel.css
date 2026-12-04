@@ -1,13 +1,13 @@
-html { --masthead-height: 76px; scroll-padding-top: var(--masthead-height); }
+html { --masthead-height: 92px; --header-inset: clamp(18px, 2vw, 26px); scroll-padding-top: var(--masthead-height); }
 #inicio { position: absolute; top: 0; width: 1px; height: 1px; pointer-events: none; }
 .skip { position: fixed; z-index: 11; }
 .masthead {
-  min-height: var(--masthead-height); padding-block: 10px;
+  min-height: var(--masthead-height); padding-block: var(--header-inset);
 }
 .nav-tools {
   position: fixed; top: 0; right: var(--page-inset); z-index: 10;
   display: flex; align-items: center; gap: 24px;
-  padding-block: 10px;
+  padding-block: var(--header-inset);
   pointer-events: none;
 }
 .nav-tools > * { pointer-events: auto; }
@@ -45,16 +45,25 @@ main h2 { font-size: clamp(2.6rem, 5.4vw, 4.5rem); }
 .masthead .contact-link[aria-current="location"] { text-decoration: underline; text-underline-offset: .22em; }
 .masthead .contact-link:focus-visible { outline-offset: 4px; }
 @media (max-width: 760px) {
-  html { --masthead-height: 116px; }
-  .masthead { align-items: flex-start; padding-block: 6px; }
-  .nav-tools {
-    left: var(--page-inset); display: grid; grid-template-columns: 1fr auto;
-    grid-template-areas: ". contact" "sections sections"; gap: 5px 12px;
-    padding-block: 6px;
+  .masthead {
+    --brand-row: 44px;
+    position: sticky; top: calc(0px - var(--header-inset) - var(--brand-row)); z-index: 10;
+    flex-direction: column; gap: 0; padding-block: var(--header-inset) 0;
+    pointer-events: none;
   }
-  .masthead .contact-link { grid-area: contact; }
-  .masthead nav { grid-area: sections; margin: 0; }
-  .masthead nav a { flex: 1; padding-inline: 5px; font-size: 14px; }
+  .masthead .brand { min-height: var(--brand-row); pointer-events: auto; }
+  .nav-tools {
+    position: static; width: 100%; gap: clamp(6px, 1.6vw, 12px);
+    padding-block: 12px 8px;
+  }
+  .masthead nav { flex: 1; margin: 0; }
+  .masthead nav a { flex: 1; padding-inline: 4px; font-size: 14px; }
+  .masthead .contact-link { align-self: stretch; }
+}
+@media (max-width: 440px) {
+  .masthead { padding-inline: 12px; }
+  .masthead nav a { padding-inline: 2px; font-size: 13px; }
+  .masthead .contact-link { padding-inline: 10px; gap: 4px; font-size: 14px; }
 }
 
 .cover {
